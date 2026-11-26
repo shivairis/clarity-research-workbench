@@ -43,12 +43,30 @@ def rewrite(text, mode='local', scope='paragraph'):
     # Protect references, quotations and numeric material from even conservative edits.
     protected = r'\[[^\]\n]+\]|\([^()\n]*\d{4}[^()\n]*\)|https?://[^\s]+|"[^"\n]*"|“[^”\n]*”'
     parts = re.split('('+protected+')', text)
-    replacements = [(r'\bin order to\b','to'), (r'\bdue to the fact that\b','because'), (r'\bat this point in time\b','now'), (r'\ba large number of\b','many'), (r'\bin the event that\b','if')]
+    replacements = [(r'\bin order to\b','to'), (r'\bdue to the fact that\b','because'), (r'\bat this point in time\b','now'), (r'\ba large number of\b','many'), (r'\bin the event that\b','if'),
+                    (r'\bfor the purpose of\b','for'),
+                    (r'\bwith regard to\b','regarding'),
+                    (r'\bwith respect to\b','regarding'),
+                    (r'\bin relation to\b','concerning'),
+                    (r'\bhas the ability to\b','can'),
+                    (r'\bhave the ability to\b','can'),
+                    (r'\bon a daily basis\b','daily'),
+                    (r'\bon a regular basis\b','regularly'),
+                    (r'\bat the present time\b','currently'),
+                    (r'\bin close proximity to\b','near'),
+                    (r'\bin spite of the fact that\b','although'),
+                    (r'\btake into consideration\b','consider'),
+                    (r'\btaken into consideration\b','considered'),
+                    (r'\bprior to\b','before'),
+                    (r'\bsubsequent to\b','after')]
+
     for i in range(0,len(parts),2):
         for pattern, replacement in replacements:
             parts[i] = re.sub(pattern, lambda m: replacement.capitalize() if m[0][0].isupper() else replacement, parts[i], flags=re.I)
     result=''.join(parts)
-    return {'text':result, 'method':'Conservative phrase editing. Meaning, quotations and citations require author review; no detector-evasion promise.'}
+    from difflib import SequenceMatcher
+    edits=[{'original':text[a:b], 'replacement':result[c:d]} for op,a,b,c,d in SequenceMatcher(None,text,result,autojunk=False).get_opcodes() if op!='equal']
+    return {'text':result, 'edits':edits, 'changed':result!=text, 'detection_status':'Not checked — rewriting does not guarantee any AI-detector score.', 'method':'Conservative phrase editing. Meaning, quotations and citations require author review; no detector-evasion promise.'}
 
 def analyze(text, sources):
     validate(text)

@@ -58,3 +58,7 @@ Model: https://huggingface.co/openai-community/roberta-base-openai-detector. It 
 ### Verification on 2026-11-26
 
 Twelve automated tests passed, plus JavaScript syntax checks. The Gunicorn version was exercised in the browser: conservative editing changed “In order to assess” to “To assess”, analysis returned no invented score when disabled, and a JSON report downloaded successfully. A real CPU classifier smoke run processed a 55-word synthetic research sample (61 model tokens) and returned an AI-class score of 0.101517. This verifies inference executes; it is not an accuracy evaluation. The sample was written during development, so its low AI-class score also illustrates why this legacy classifier cannot establish authorship. Ollama is not installed in the test environment; fuller model rewriting remains unverified.
+
+### Humanize workflow
+
+Click **Humanize writing** to apply conservative clarity edits, expand the original comparison, and inspect the exact character changes. **Use this version for analysis** replaces the draft with the edited version; Analyze then runs against that draft. If no supported phrase is found, the app explicitly reports unchanged output. This is rule-based editing, not a general language-model paraphraser. No rewriting API credentials are configured. Fuller rewriting still needs a reachable model service; selecting Ollama on Render does not connect to your laptop. No 0% or below-10% AI result is promised or fabricated.

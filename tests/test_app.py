@@ -28,3 +28,14 @@ class WorkbenchTests(unittest.TestCase):
         m=analyze(text,[{'text':'one two three four five six','title':'x'}])['similarity']['matches'][0]
         self.assertEqual(text[m['start']:m['end']],'One, two three four five six')
 if __name__=='__main__': unittest.main()
+
+class HumanizeTests(unittest.TestCase):
+    def test_qualifiers_and_references(self):
+        original='Prior to analysis, it is necessary to consider uncertainty (Prior to, 2024). "prior to" remains quoted.'
+        result=rewrite(original)
+        self.assertEqual(result['text'],'Before analysis, it is necessary to consider uncertainty (Prior to, 2024). "prior to" remains quoted.')
+        self.assertTrue(result['changed'])
+        self.assertTrue(result['edits'])
+        self.assertIn('Not checked',result['detection_status'])
+    def test_unchanged_is_disclosed(self):
+        self.assertFalse(rewrite('Results may differ across populations.')['changed'])
