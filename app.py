@@ -65,7 +65,9 @@ def rewrite(text, mode='local', scope='paragraph'):
             parts[i] = re.sub(pattern, lambda m: replacement.capitalize() if m[0][0].isupper() else replacement, parts[i], flags=re.I)
     result=''.join(parts)
     from difflib import SequenceMatcher
-    edits=[{'original':text[a:b], 'replacement':result[c:d]} for op,a,b,c,d in SequenceMatcher(None,text,result,autojunk=False).get_opcodes() if op!='equal']
+    old_tokens=re.findall(r'\S+\s*',text)
+    new_tokens=re.findall(r'\S+\s*',result)
+    edits=[{'original':''.join(old_tokens[a:b]).strip(), 'replacement':''.join(new_tokens[c:d]).strip()} for op,a,b,c,d in SequenceMatcher(None,old_tokens,new_tokens,autojunk=False).get_opcodes() if op!='equal']
     return {'text':result, 'edits':edits, 'changed':result!=text, 'detection_status':'Not checked — rewriting does not guarantee any AI-detector score.', 'method':'Conservative phrase editing. Meaning, quotations and citations require author review; no detector-evasion promise.'}
 
 def analyze(text, sources):
