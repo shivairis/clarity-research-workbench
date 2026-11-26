@@ -1,0 +1,56 @@
+# Clarity — local research writing workbench
+
+A local web app for editing research prose and inspecting overlap against supplied source texts. Maximum **3,000 words per submission**, enforced by the server on both rewrite and analysis requests. Python 3.10+ is required; no Python packages or API keys are needed.
+
+## Run
+
+```sh
+python3 app.py
+```
+
+Open http://127.0.0.1:8000. Stop with Ctrl+C. The server binds only to your computer. This is a local prototype, not a hardened multi-user service; do not expose it publicly.
+
+## Workflow
+
+1. Paste a draft of up to 3,000 words. A word is a Unicode letter/number/underscore sequence with optional internal apostrophes or hyphens; punctuation does not count.
+2. Choose conservative editing or the optional local model, and sentence or paragraph scope. Conservative mode applies the same small phrase substitutions in either scope; it does not restructure sentences or paragraphs. It protects bracketed references, common author/year citations, URLs, and double-quoted passages. Unchanged output is valid if no supported phrase is present.
+3. For similarity, add up to ten source titles and paste their actual text. Analyze the draft. Highlighted runs show overlap; hover for source labels. References below the draft list each match.
+4. Download a self-contained JSON or text report. Reports include original text and analysis; store them appropriately. Analysis runs against the draft, not automatically against a previous rewrite. Paste a rewrite into the draft to analyze it.
+
+## Optional fuller rewriting with Ollama
+
+Install Ollama separately, start its local service, and install a model you can run, for example `ollama pull llama3.2`. Select the local Ollama option. The app calls only `http://127.0.0.1:11434/api/generate` and defaults to model `llama3.2`. Override the model with `OLLAMA_MODEL=your-model python3 app.py`. There is no cloud fallback. Model availability and memory requirements depend on your computer.
+
+Model requests include the requested sentence/paragraph scope. Returned output is rejected if it exceeds 3,000 words or changes the extracted citation/number sequence. These guards cannot prove meaning preservation, comprehensive citation preservation, or factual correctness. Compare edits to the original; check qualifiers, formulas, names, references, and evidence before publication. Model paraphrasing can introduce errors despite instructions. No detector-evasion guarantee is made.
+
+## What reports mean
+
+- **AI-writing likelihood:** indeterminate, with no numeric probability. No validated authorship detector is configured. Sentence-length and transition-phrase observations describe style only; human academic writing can share these traits. They are not evidence of AI authorship.
+- **Similarity:** the percentage of draft words covered by exact runs of six or more words found in supplied sources. Matching ignores case and punctuation. Overlapping coverage counts once across sources. The report includes source labels, character offsets, and excerpts. A six-word minimum intentionally misses shorter overlaps and paraphrases. It is not a semantic similarity tool.
+- **Source availability:** only pasted source text is searched. Titles are user-supplied labels, not verified citations. No automatic web retrieval, paywalled corpus, student-paper database, or publisher database is included. No supplied sources produces “No sources checked”, not a 0% claim. Quoted/cited material is included in overlap and needs human interpretation.
+- **Not Turnitin:** no equivalence, plagiarism verdict, fabricated source matches, or fabricated detection probabilities. Coverage is a reproducible lexical measurement, not an originality score.
+
+## Privacy and limitations
+
+Drafts and sources remain in browser/server memory; the app does not save them to a database or log request bodies. Optional Ollama receives draft text locally and has its own settings. Downloads contain your writing. Refreshing clears the workspace. Source text is limited to 200,000 characters per source and requests to 2.5 MB. UI font styling optionally loads Google Fonts; system fallback fonts work offline. Do not use this development server as a public service. No authentication, persistence, PDF export, broad internet search, or calibrated AI detector is included.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests -v
+node --check static/app.js
+```
+
+Tests cover the 3,000/3,001-word boundary, citation/quotation preservation in conservative mode, exact overlap, highlight offsets, union coverage, unmatched sources, and absence of fabricated AI scores. Optional Ollama requires a separately installed running model and is not exercised by the offline tests.
+
+## Render deployment
+
+`render.yaml` provides a free-plan Blueprint using Gunicorn and a `/health` check. Install `requirements.txt` for hosted operation; run `gunicorn wsgi:app --bind 0.0.0.0:8000 --timeout 180` locally to exercise the same HTTP adapter. Hosted drafts are sent to your Render service for processing, not kept solely on your device. Ollama on your laptop is not reachable from a Render instance; conservative editing works without it.
+
+Connect this repository in Render, choose New Blueprint, and apply `render.yaml`. A Render account and repository connection are required. The default lightweight deployment leaves the optional classifier disabled; unavailable detection never creates a score.
+
+## Experimental AI-authorship classifier
+
+The hosted adapter supports `ENABLE_AI_DETECTOR=1`. Install `requirements-detector.txt` instead of `requirements.txt` and provision enough memory for PyTorch plus the classifier. The free-plan configuration does not enable it because the model is memory intensive. First use downloads model weights; drafts are processed on the host, not sent to Hugging Face. The model download requires internet access.
+
+Model: https://huggingface.co/openai-community/roberta-base-openai-detector. It was trained on GPT-2 output and is not validated here for contemporary models or academic manuscripts. The display is an experimental AI-class score, **not** a probability of AI authorship. The app analyzes all tokens in 450-token chunks and reports their token-weighted score plus raw per-chunk scores in JSON. It does not assign an authorship verdict. Inputs below 50 whitespace-delimited words are withheld as insufficient; this is a product guard, not a validated reliability threshold. Model failures return no score. Never interpret the result as proof or use it as the sole basis for academic penalties.
