@@ -62,3 +62,13 @@ Twelve automated tests passed, plus JavaScript syntax checks. The Gunicorn versi
 ### Humanize workflow
 
 Click **Humanize writing** to apply conservative clarity edits, expand the original comparison, and inspect the exact character changes. **Use this version for analysis** replaces the draft with the edited version; Analyze then runs against that draft. If no supported phrase is found, the app explicitly reports unchanged output. This is rule-based editing, not a general language-model paraphraser. No rewriting API credentials are configured. Fuller rewriting still needs a reachable model service; selecting Ollama on Render does not connect to your laptop. No 0% or below-10% AI result is promised or fabricated.
+
+## Hosted AI rewriting (Groq)
+
+In Render → this service → Environment, add **GROQ_API_KEY** as a secret. Obtain it from https://console.groq.com/keys; do not commit or paste it into chat. Optionally set `GROQ_MODEL` (default `llama-3.3-70b-versatile`). The app uses the provider's chat-completions endpoint documented at https://console.groq.com/docs/api-reference. Save/redeploy, then the status strip will show “connected” (this indicates a key is present; the first request verifies it works). Select Full AI rewriting, choose a style, and confirm sending your draft to Groq. Provider pricing, limits and data handling apply; review its policy before submitting confidential text. No real provider call can be tested until a valid key is configured.
+
+Academic, natural professional, and concise styles support sentence/paragraph scope. Provider failures, incomplete responses, word-limit violations, citation/number/URL/quotation sequence changes, and paragraph-count changes reject the output. Guardrails are pattern based, not a proof of semantic fidelity. Unsupported citation formats and changes in claims can escape checks; author review is required.
+
+Hosted rewriting has a default global per-process limit of 30 attempts/hour; override `REWRITE_REQUESTS_PER_HOUR`. This is a basic usage guard, not durable distributed billing protection. Configure provider spend limits before public use. Drafts are sent to Groq only for explicitly confirmed hosted requests. AI detection is a separate local classifier and does not become enabled by adding a rewriting key. No provider is asked to invent an AI score.
+
+You can import `.txt` drafts (250 KB maximum), download JSON/text reports, and download a self-contained HTML report for browser Print → Save as PDF. Reports safely escape draft content; imported text still must meet the 3,000-word submission limit.
