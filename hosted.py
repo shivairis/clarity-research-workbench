@@ -47,7 +47,7 @@ def hosted_rewrite(text, scope='paragraph', style='academic', consent=False):
         result=result.strip()
     except urllib.error.HTTPError as exc:
         messages={401:'Provider key was rejected. Check the Render secret.',403:'Provider access was denied.',429:'Provider usage limit reached. Try again later.'}
-        raise ValueError(messages.get(exc.code,'Rewriting provider returned an error. Your original draft is unchanged.')) from None
+        raise ValueError(messages.get(exc.code,f'Rewriting provider returned HTTP {exc.code}. Your original draft is unchanged.')) from None
     except (urllib.error.URLError,TimeoutError): raise ValueError('Rewriting provider timed out or could not be reached. Try again later.') from None
     except (KeyError,IndexError,TypeError,json.JSONDecodeError): raise ValueError('Rewriting provider returned an invalid response.') from None
     validate(result)
