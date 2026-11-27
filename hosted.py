@@ -15,7 +15,7 @@ STYLES = {
 
 def capabilities():
     return {'hosted_rewriting':bool(os.environ.get('GROQ_API_KEY')), 'provider':'Groq',
-            'model':os.environ.get('GROQ_MODEL','llama-3.3-70b-versatile'),
+            'model':os.environ.get('GROQ_MODEL','openai/gpt-oss-120b'),
             'ai_detector_enabled':os.environ.get('ENABLE_AI_DETECTOR')=='1'}
 
 def hosted_rewrite(text, scope='paragraph', style='academic', consent=False):
@@ -36,7 +36,7 @@ def hosted_rewrite(text, scope='paragraph', style='academic', consent=False):
               'Keep the same number of paragraphs and their order. Do not invent references or facts. '
               'Return only the revised draft, with no preamble or markdown fences. '
               + STYLES[style] + ' Work at '+scope+' scope.')
-    payload={'model':capabilities()['model'],'messages':[{'role':'system','content':system},{'role':'user','content':text}], 'temperature':0.25,'max_completion_tokens':6500}
+    payload={'model':capabilities()['model'],'messages':[{'role':'system','content':system},{'role':'user','content':text}], 'temperature':0.25,'max_completion_tokens':12000, 'reasoning_effort':'low'}
     req=urllib.request.Request('https://api.groq.com/openai/v1/chat/completions',data=json.dumps(payload).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json','User-Agent':'ClarityResearch/1.0','Accept':'application/json'})
     try:
         with urllib.request.urlopen(req, timeout=100) as response: data=json.load(response)
