@@ -37,7 +37,7 @@ def hosted_rewrite(text, scope='paragraph', style='academic', consent=False):
               'Return only the revised draft, with no preamble or markdown fences. '
               + STYLES[style] + ' Work at '+scope+' scope.')
     payload={'model':capabilities()['model'],'messages':[{'role':'system','content':system},{'role':'user','content':text}], 'temperature':0.25,'max_completion_tokens':6500}
-    req=urllib.request.Request('https://api.groq.com/openai/v1/chat/completions',data=json.dumps(payload).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
+    req=urllib.request.Request('https://api.groq.com/openai/v1/chat/completions',data=json.dumps(payload).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json','User-Agent':'ClarityResearch/1.0','Accept':'application/json'})
     try:
         with urllib.request.urlopen(req, timeout=100) as response: data=json.load(response)
         choice=data['choices'][0]
